@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APEX">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>APEX — Daily Performance System</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#111216;--line:#28292e;--gold:#e6c875;--muted:#85858d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px Inter,system-ui,-apple-system,sans-serif}
+button,input{font:inherit}button{cursor:pointer}#app{max-width:760px;margin:auto;min-height:100dvh;padding-bottom:25px}
+header{padding:22px 18px 15px;background:linear-gradient(140deg,#171711,#0b0c0e 65%);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center}.eyebrow,.tiny{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:750}.gold{color:var(--gold)}
+.brand{font-size:30px;font-weight:950;letter-spacing:4px;margin-top:2px}.date{text-align:right;font-size:12px;font-weight:750;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:23px}.num{font-size:27px;font-weight:850;letter-spacing:-1px;margin-top:5px}
+.bar{height:7px;background:#292a30;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:20px}
+nav{display:flex;border-bottom:1px solid var(--line);padding:0 10px}nav button{background:none;border:0;padding:13px 12px;color:#92929a;font-size:12px;font-weight:800;border-bottom:2px solid transparent}nav button.active{color:var(--gold);border-color:var(--gold)}
+main{padding:16px}.view.hidden{display:none}.panel{background:var(--panel);border:1px solid #25262b;border-radius:13px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.heading{font-size:16px;font-weight:800}
+.btn{background:#202126;color:#eee;border:1px solid #303137;border-radius:8px;padding:9px 12px;font-weight:650}.primary{background:var(--gold);color:#17140d;border:0;border-radius:9px;padding:10px 14px;font-weight:800}
+.ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--p),#292a30 0);position:relative}.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel)}.ring span{position:relative;font-weight:850}
+.matrixwrap{overflow-x:auto}.matrix{min-width:350px}.habitrow{display:grid;grid-template-columns:minmax(112px,1fr) repeat(7,29px);gap:5px;align-items:center;padding:9px 0;border-bottom:1px solid #25262b}
+.habitname{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.daycell{height:29px;min-width:28px;border-radius:6px;background:#25262b;border:1px solid #303137;color:#777;font-size:11px}.daycell.done{background:#b89c51;color:#17140d;border-color:#b89c51}.daycell.today{outline:1px solid var(--gold);outline-offset:2px}
+.graph{height:95px;display:flex;align-items:end;gap:8px;margin-top:14px}.graphcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;height:100%}.graphbar{height:65px;width:100%;background:#292a30;border-radius:5px;display:flex;align-items:end;overflow:hidden}.graphbar i{width:100%;background:var(--gold);border-radius:5px 5px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.input{width:100%;min-width:0;background:#191a1f;border:1px solid #35363d;color:white;border-radius:8px;padding:10px}
+.manageitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:1px}
+@media(max-width:390px){.habitrow{grid-template-columns:minmax(100px,1fr) repeat(7,27px);gap:4px}.daycell{min-width:26px;height:27px}.num{font-size:24px}}
+</style>
+</head>
+<body><div id="app">
+<header><div class="top"><div><div class="eyebrow gold">PERSONAL PERFORMANCE SYSTEM</div><div class="brand">APEX<span class="gold">.</span></div></div><div><div class="tiny">DAILY STANDARD</div><div class="date" id="dateLabel">TODAY</div></div></div>
+<div class="stats"><div><div class="tiny">COMPLETION</div><div class="num gold" id="completion">0%</div></div><div><div class="tiny">HABITS DONE</div><div class="num" id="doneCount">0/8</div></div><div><div class="tiny">BEST STREAK</div><div class="num" id="bestStreak">0 <span style="font-size:12px">days</span></div></div></div><div class="bar" style="margin-top:17px"><i id="mainProgress" style="width:0%"></i></div></header>
+<nav><button class="active" data-tab="today">TODAY</button><button data-tab="stats">STATISTICS</button><button data-tab="manage">MANAGE</button></nav>
+<main>
+<section class="view" id="todayView">
+<div class="row" style="margin-bottom:12px"><div><div class="heading">Daily habits</div><div class="muted small" style="margin-top:4px">Small actions. Consistent execution.</div></div><button class="btn" id="quickAdd">＋ Add habit</button></div>
+<div class="panel"><div class="row"><div><div class="tiny">TODAY'S PROGRESS</div><div class="heading" style="font-size:23px;margin-top:7px" id="progressText">0 of 8 completed</div><div class="muted small" style="margin-top:5px" id="quote">Build the standard, one day at a time.</div></div><div class="ring" id="ring" style="--p:0%"><span id="ringText">0%</span></div></div></div>
+<div class="row" style="margin:17px 0 8px"><div class="tiny">7-DAY HABIT MATRIX</div><div class="muted" style="font-size:11px">Tap a square to update</div></div>
+<div class="panel matrixwrap"><div class="matrix"><div id="matrixHead" class="habitrow" style="border:0;padding-top:0"></div><div id="matrix"></div></div><div class="muted small" style="margin-top:12px">Gold = completed · Dark = not completed · Outline = today</div></div>
+<div class="panel"><div class="row"><div class="heading" style="font-size:14px">Consistency this week</div><div class="tiny">DAILY %</div></div><div id="weekGraph" class="graph"></div></div>
+<div class="muted small" style="text-align:center;margin:18px 0">YOUR ONLY COMPETITION IS YESTERDAY.</div>
+</section>
+<section class="view hidden" id="statsView"><div class="heading" style="font-size:19px">Performance analytics</div><div class="muted small" style="margin:5px 0 15px">Your consistency, measured over time.</div>
+<div class="grid2"><div class="panel"><div class="tiny">LAST 7 DAYS</div><div class="num gold" id="weekAvg">0%</div><div class="muted small">Average completion</div></div><div class="panel"><div class="tiny">ALL-TIME CHECKS</div><div class="num" id="allChecks">0</div><div class="muted small">Habits completed</div></div><div class="panel"><div class="tiny">BEST HABIT</div><div class="heading" style="margin:12px 0" id="bestHabit">—</div><div class="muted small">Highest completion rate</div></div><div class="panel"><div class="tiny">ACTIVE HABITS</div><div class="num" id="activeCount">8</div><div class="muted small">Currently tracking</div></div></div>
+<div class="panel"><div class="heading" style="font-size:14px">7-day consistency</div><div id="statsGraph" class="graph" style="height:125px"></div></div><div class="panel"><div class="heading" style="font-size:14px;margin-bottom:10px">Habit performance</div><div id="habitStats"></div></div></section>
+<section class="view hidden" id="manageView"><div class="heading" style="font-size:19px">Manage your system</div><div class="muted small" style="margin:5px 0 15px">Make APEX fit your routine.</div>
+<div class="panel"><div class="heading" style="font-size:14px;margin-bottom:12px">Add a new habit</div><form id="habitForm" class="row"><input class="input" id="newHabit" placeholder="e.g. Stretch for 10 minutes" maxlength="35" required><button class="primary">Add</button></form><div class="muted small" style="margin-top:9px">No fixed habit limit.</div></div>
+<div class="panel"><div class="heading" style="font-size:14px;margin-bottom:5px">Your habits</div><div id="manageList"></div></div>
+<div class="panel"><div class="heading" style="font-size:14px">Daily reminder</div><div class="muted small" style="margin:5px 0 12px">Set a reminder time. Browser notifications require permission and may not run reliably when closed.</div><div class="row"><input class="input" id="reminderTime" type="time" value="20:00"><button class="btn" id="saveReminder">Save</button></div><div class="muted small" id="reminderStatus" style="margin-top:8px"></div></div>
+<div class="panel"><div class="heading" style="font-size:14px">Your data</div><div class="muted small" style="margin:5px 0 12px">Stored on this device. Export a backup occasionally.</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="export">Export backup</button><button class="btn" id="import">Import backup</button><button class="btn" id="reset" style="color:#ed9b9b">Reset all</button></div><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+</main><footer><span>APEX DAILY SYSTEM</span><span>BUILT FOR CONSISTENCY ◆</span></footer><div id="toast" role="status" style="position:fixed;bottom:20px;left:12px;right:12px;max-width:500px;margin:auto;padding:11px;background:#28251b;border:1px solid #8f7842;border-radius:9px;color:#f0d58c;text-align:center;font-size:12px;display:none"></div>
+</div>
+<script>
+(()=>{
+const key='apex_performance_system_v1',defaults=['Wake up at 06:00','Meditation','Workout','Cold shower','Read 10 pages','Learn a skill','Sleep before 23:00','Creatine'];
+const date=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return date(d)};
+let data;try{data=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+if(!data||!Array.isArray(data.habits))data={habits:defaults.map((name,i)=>({id:'h'+i,name,checks:{}})),reminder:'20:00'};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const days=()=>Array.from({length:7},(_,i)=>shift(date(),i-6)),done=(h,d)=>!!h.checks[d],pct=(n,d)=>d?Math.round(n/d*100):0;
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){toast('Storage is full. Export a backup.')}}
+function streak(h){let n=0,d=date();while(done(h,d)){n++;d=shift(d,-1)}return n}
+function bestStreak(h){let best=0,run=0,start=shift(date(),-364);for(let i=0;i<365;i++){if(done(h,shift(start,i))){run++;best=Math.max(best,run)}else run=0}return best}
+function dayPct(d){return pct(data.habits.filter(h=>done(h,d)).length,data.habits.length)}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2400)}
+function graph(id,ds){$(id).innerHTML=ds.map(x=>`<div class="graphcol"><div class="muted" style="font-size:9px">${x.p}%</div><div class="graphbar"><i style="height:${x.p}%"></i></div><div class="muted" style="font-size:9px">${new Date(x.d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)}</div></div>`).join('')}
+function render(){let today=date(),ds=days(),n=data.habits.filter(h=>done(h,today)).length,p=pct(n,data.habits.length);
+$('dateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
+$('completion').textContent=p+'%';$('doneCount').textContent=n+'/'+data.habits.length;$('bestStreak').innerHTML=(data.habits.length?Math.max(...data.habits.map(bestStreak)):0)+' <span style="font-size:12px">days</span>';$('mainProgress').style.width=p+'%';$('progressText').textContent=n+' of '+data.habits.length+' completed';$('ringText').textContent=p+'%';$('ring').style.setProperty('--p',p+'%');$('quote').textContent=p===100?'Standard met. Excellent execution.':p>=50?'Good progress. Finish what you started.':'Start strong. Keep building.';
+$('matrixHead').innerHTML='<div class="tiny">HABIT</div>'+ds.map(d=>`<div style="text-align:center;font-size:10px"><div class="muted">${new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'}).slice(0,1)}</div><div style="margin-top:4px">${+d.slice(-2)}</div></div>`).join('');
+$('matrix').innerHTML=data.habits.map(h=>`<div class="habitrow"><div class="habitname" title="${esc(h.name)}">${esc(h.name)}</div>${ds.map(d=>`<button class="daycell ${done(h,d)?'done':''} ${d===today?'today':''}" data-h="${esc(h.id)}" data-d="${d}" aria-label="${esc(h.name)} ${d}">${done(h,d)?'✓':''}</button>`).join('')}</div>`).join('')||'<p class="muted small">No habits yet. Add one in Manage.</p>';
+let series=ds.map(d=>({d,p:dayPct(d)}));graph('weekGraph',series);graph('statsGraph',series);
+$('weekAvg').textContent=pct(series.reduce((a,x)=>a+x.p,0),7)+'%';$('allChecks').textContent=data.habits.reduce((a,h)=>a+Object.values(h.checks).filter(Boolean).length,0);$('activeCount').textContent=data.habits.length;
+let rates=data.habits.map(h=>({h,rate:pct(ds.filter(d=>done(h,d)).length,7)})).sort((a,b)=>b.rate-a.rate);$('bestHabit').textContent=rates[0]?.h.name||'—';
+$('habitStats').innerHTML=rates.map(x=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="row small" style="margin-bottom:7px"><span>${esc(x.h.name)}</span><span class="gold">${x.rate}% · ${streak(x.h)} day streak</span></div><div class="bar"><i style="width:${x.rate}%"></i></div></div>`).join('')||'<p class="muted small">Add habits to see statistics.</p>';
+$('manageList').innerHTML=data.habits.map(h=>`<div class="manageitem"><div style="min-width:0"><div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</div><div class="muted" style="font-size:11px">${streak(h)} day current streak</div></div><div style="display:flex;gap:5px"><button class="btn" data-rename="${esc(h.id)}">Edit</button><button class="btn" data-delete="${esc(h.id)}" style="color:#e59b9b">×</button></div></div>`).join('')||'<p class="muted small">No habits yet.</p>';
+$('reminderTime').value=data.reminder||'20:00';$('reminderStatus').textContent='Reminder time saved: '+(data.reminder||'20:00')+'. Notifications are best-effort and may not run when the app is closed.'}
+function tab(t){['today','stats','manage'].forEach(x=>{$(x+'View').classList.toggle('hidden',x!==t);document.querySelector(`[data-tab="${x}"]`).classList.toggle('active',x===t)})}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('matrix').onclick=e=>{let b=e.target.closest('[data-h]');if(!b)return;let h=data.habits.find(x=>x.id===b.dataset.h);if(!h)return;h.checks[b.dataset.d]=!h.checks[b.dataset.d];save();render()};
+function add(name){name=name.trim();if(!name)return;if(data.habits.some(h=>h.name.toLowerCase()===name.toLowerCase()))return toast('That habit already exists.');data.habits.push({id:'h'+Date.now(),name,checks:{}});save();render();toast('Habit added.')}
+$('habitForm').onsubmit=e=>{e.preventDefault();add($('newHabit').value);$('newHabit').value=''};
+$('quickAdd').onclick=()=>{tab('manage');$('newHabit').focus()};
+$('manageList').onclick=e=>{let r=e.target.closest('[data-rename]'),d=e.target.closest('[data-delete]');if(r){let h=data.habits.find(x=>x.id===r.dataset.rename),v=prompt('Rename habit:',h.name);if(v&&v.trim()){h.name=v.trim();save();render()}}if(d){let h=data.habits.find(x=>x.id===d.dataset.delete);if(h&&confirm('Delete "'+h.name+'" and its history?')){data.habits=data.habits.filter(x=>x.id!==h.id);save();render()}}};
+$('saveReminder').onclick=async()=>{data.reminder=$('reminderTime').value||'20:00';save();if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}render();toast('Reminder time saved.')};
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='apex-habits-backup.json';a.click();URL.revokeObjectURL(u);toast('Backup exported.')};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.habits)||!x.habits.every(h=>typeof h.name==='string'&&h.checks&&typeof h.checks==='object'))throw 0;data=x;save();render();toast('Backup restored.')}catch(_){toast('Could not read that backup.')}e.target.value=''};
+$('reset').onclick=()=>{if(confirm('Reset all habits and completion history?')){data={habits:defaults.map((name,i)=>({id:'h'+i,name,checks:{}})),reminder:'20:00'};save();render();toast('System reset.')}};
+render();
+})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body></html>
